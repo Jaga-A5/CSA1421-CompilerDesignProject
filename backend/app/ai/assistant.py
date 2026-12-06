@@ -8,6 +8,7 @@ Phase 9: AI Security Assistant & Secure Code Recommendation Validator.
 
 import ast
 import os
+import re
 from typing import Dict, Any, Optional, List
 
 
@@ -162,7 +163,11 @@ class AISecurityAssistant:
         if vtype == "Weak Cryptographic Practices":
             return stripped.replace("hashlib.md5(", "hashlib.sha256(").replace("hashlib.sha1(", "hashlib.sha256(").replace("md5(", "sha256(").replace("sha1(", "sha256(")
         if vtype == "Insecure Random Number Generation":
-            return stripped.replace("random.random()", "secrets.token_hex(16)").replace("random.randint(", "secrets.randbelow(")
+            fixed = stripped.replace("random.random()", "secrets.token_hex(16)")
+            fixed = re.sub(r"random\.randint\([^)]*\)", "secrets.randbelow(1000000)", fixed)
+            return fixed
+        if vtype == "Unsafe Input Handling":
+            return re.sub(r"(input\([^)]*\))", r"\1.strip()", stripped)
         if vtype == "Unsafe Dynamic Code Execution":
             return stripped.replace("eval(", "ast.literal_eval(")
         if vtype == "Insecure Deserialization":

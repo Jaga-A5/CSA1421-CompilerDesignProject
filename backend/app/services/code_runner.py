@@ -20,7 +20,7 @@ MAX_OUTPUT_CHARS = 32 * 1024
 def run_python_snippet(source_code: str, stdin_data: str = "", timeout_seconds: int = 5) -> Dict[str, Any]:
     start = time.perf_counter()
     tmp_path = None
-    effective_stdin = stdin_data if stdin_data else ("\n" * 20)
+    effective_stdin = stdin_data if stdin_data else ("1\n" * 20)
     try:
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".py", encoding="utf-8", delete=False

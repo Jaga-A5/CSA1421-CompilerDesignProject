@@ -3,8 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VulnX - AI-Driven Code Intelligence Platform</title>
+    <title>VulnX 2.0 - AI-Powered Compiler &amp; Security Intelligence Platform</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 </head>
 <body>
     <div class="wave-container">
@@ -12,231 +16,356 @@
         <div class="wave"></div>
         <div class="wave"></div>
     </div>
-    <div class="container">
-        <!-- Header -->
-        <header class="header">
-            <div class="header-content">
-                <h1>VulnX</h1>
-                <p class="subtitle">AI-Driven Code Intelligence Platform for Vulnerability Detection and Secure Code Optimization</p>
-            </div>
-            <div class="header-nav">
-                <button class="nav-btn active" data-tab="analyze">Analyze</button>
-                <button class="nav-btn" data-tab="dashboard">Dashboard</button>
-                <button class="nav-btn" data-tab="reports">Reports</button>
-            </div>
-        </header>
 
-        <!-- Main Content -->
-        <main class="main-content">
-            <!-- Analyze Tab -->
-            <div id="analyze-tab" class="tab-content active">
-                <div class="input-section">
-                    <div class="section-header">
-                        <h2>Source Code Input</h2>
-                        <div class="input-controls">
-                            <input type="text" id="file-name" placeholder="File name (optional)">
-                            <label class="checkbox-label">
-                                <input type="checkbox" id="use-ai">
-                                <span>Use AI Suggestions</span>
-                            </label>
-                        </div>
-                    </div>
-                    <textarea id="code-input" placeholder="Paste your source code here for analysis..."></textarea>
-                    <div class="button-group">
-                        <button id="analyze-btn" class="btn btn-primary">Analyze Code</button>
-                        <button id="clear-btn" class="btn btn-secondary">Clear</button>
-                        <button id="load-sample-btn" class="btn btn-tertiary">Load Sample</button>
-                    </div>
-                </div>
-
-                <!-- Results Section -->
-                <div id="results-section" class="results-section hidden">
-                    <div class="section-header">
-                        <h2>Analysis Results</h2>
-                        <div class="score-display">
-                            <span class="score-label">Security Score:</span>
-                            <span id="security-score" class="score-value">--</span>
-                        </div>
-                    </div>
-
-                    <!-- Modules Results -->
-                    <div class="modules-grid">
-                        <!-- Module 1: Lexical Analysis -->
-                        <div class="module-card">
-                            <div class="module-header">
-                                <h3>Module 1: Lexical Analysis</h3>
-                                <span class="module-status">Complete</span>
-                            </div>
-                            <div class="module-content">
-                                <div class="stats-grid">
-                                    <div class="stat-item">
-                                        <span class="stat-label">Total Tokens</span>
-                                        <span id="total-tokens" class="stat-value">0</span>
-                                    </div>
-                                    <div class="stat-item">
-                                        <span class="stat-label">Keywords</span>
-                                        <span id="keyword-count" class="stat-value">0</span>
-                                    </div>
-                                    <div class="stat-item">
-                                        <span class="stat-label">Identifiers</span>
-                                        <span id="identifier-count" class="stat-value">0</span>
-                                    </div>
-                                    <div class="stat-item">
-                                        <span class="stat-label">Operators</span>
-                                        <span id="operator-count" class="stat-value">0</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Module 2: Syntax Analysis -->
-                        <div class="module-card">
-                            <div class="module-header">
-                                <h3>Module 2: Syntax Analysis & AST</h3>
-                                <span class="module-status">Complete</span>
-                            </div>
-                            <div class="module-content">
-                                <div class="stats-grid">
-                                    <div class="stat-item">
-                                        <span class="stat-label">Total Nodes</span>
-                                        <span id="total-nodes" class="stat-value">0</span>
-                                    </div>
-                                    <div class="stat-item">
-                                        <span class="stat-label">Functions</span>
-                                        <span id="function-count" class="stat-value">0</span>
-                                    </div>
-                                    <div class="stat-item">
-                                        <span class="stat-label">Classes</span>
-                                        <span id="class-count" class="stat-value">0</span>
-                                    </div>
-                                    <div class="stat-item">
-                                        <span class="stat-label">Max Depth</span>
-                                        <span id="max-depth" class="stat-value">0</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Module 3: Vulnerability Detection -->
-                        <div class="module-card full-width">
-                            <div class="module-header">
-                                <h3>Module 3: Vulnerability Detection</h3>
-                                <span id="vuln-status" class="module-status">Complete</span>
-                            </div>
-                            <div class="module-content">
-                                <div class="vulnerability-summary">
-                                    <div class="vuln-stat critical">
-                                        <span class="vuln-label">Critical</span>
-                                        <span id="critical-count" class="vuln-value">0</span>
-                                    </div>
-                                    <div class="vuln-stat high">
-                                        <span class="vuln-label">High</span>
-                                        <span id="high-count" class="vuln-value">0</span>
-                                    </div>
-                                    <div class="vuln-stat medium">
-                                        <span class="vuln-label">Medium</span>
-                                        <span id="medium-count" class="vuln-value">0</span>
-                                    </div>
-                                    <div class="vuln-stat low">
-                                        <span class="vuln-label">Low</span>
-                                        <span id="low-count" class="vuln-value">0</span>
-                                    </div>
-                                </div>
-                                <div id="vulnerabilities-list" class="vulnerabilities-list"></div>
-                            </div>
-                        </div>
-
-                        <!-- Module 4: Code Optimization -->
-                        <div class="module-card full-width">
-                            <div class="module-header">
-                                <h3>Module 4: Code Optimization</h3>
-                                <span class="module-status">Complete</span>
-                            </div>
-                            <div class="module-content">
-                                <div id="optimizations-list" class="optimizations-list"></div>
-                            </div>
-                        </div>
-
-                        <!-- Module 5: Security Report -->
-                        <div class="module-card full-width">
-                            <div class="module-header">
-                                <h3>Module 5: Security Report</h3>
-                                <span class="module-status">Complete</span>
-                            </div>
-                            <div class="module-content">
-                                <div class="report-actions">
-                                    <button id="export-json" class="btn btn-sm">Export JSON</button>
-                                    <button id="export-html" class="btn btn-sm">Export HTML</button>
-                                    <button id="export-md" class="btn btn-sm">Export Markdown</button>
-                                </div>
-                                <div id="recommendations-list" class="recommendations-list"></div>
-                            </div>
-                        </div>
-                    </div>
+    <div class="app-shell">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">VX</div>
+                <div>
+                    <h1>VulnX <span>2.0</span></h1>
+                    <p>Compiler SAST IDE</p>
                 </div>
             </div>
 
-            <!-- Dashboard Tab -->
-            <div id="dashboard-tab" class="tab-content">
-                <div class="dashboard-container">
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-view="landing">Home Overview</button>
+                <button class="nav-item" data-view="ide">Compiler IDE</button>
+                <button class="nav-item" data-view="vulns">Vulnerabilities <span id="nav-vuln-badge" class="score-pill">0</span></button>
+                <button class="nav-item" data-view="taint">Taint Data-Flow <span id="nav-taint-badge" class="score-pill">0</span></button>
+                <button class="nav-item" data-view="lexsyn">Lexical &amp; Semantic</button>
+                <button class="nav-item" data-view="astcfg">AST &amp; CFG Optimizer</button>
+                <button class="nav-item" data-view="compare">Code Comparison</button>
+                <button class="nav-item" data-view="ai">AI Assistant</button>
+                <button class="nav-item" data-view="dashboard">Security Dashboard</button>
+                <button class="nav-item" data-view="reports">PDF &amp; JSON Reports</button>
+                <button class="nav-item" data-view="settings">Methodology &amp; API</button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="auth-status-box">
+                    <span><strong>CSA1421</strong> &bull; Compiler Design</span>
+                    <span class="muted">Saveetha Institute (SIMATS)</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="workspace">
+            <!-- 1. Home Overview -->
+            <section id="view-landing" class="view-section active">
+                <div class="hero-card">
+                    <span class="badge-pill">Compiler Design &ndash; CSA1421 &bull; Guided By: Dr. K. Pandi Kumar</span>
+                    <h2>VulnX: AI-Driven Code Intelligence Platform for Vulnerability Detection and Secure Code Optimization</h2>
+                    <p>Instead of waiting for manual QA testers to find bugs and security flaws later, VulnX analyzes developer code at write-time using genuine Python compiler stages (<code>tokenize</code> Lexer, <code>ast.parse</code> Syntax Analyzer, <code>symtable</code> Semantic Engine, CFG &amp; Dead-Code Optimizer, AST Visualizer, and Taint Analysis) to surface <strong>bugs, errors, and unsafe code parts</strong> side-by-side with safe code fixes.</p>
+                    <p class="muted" style="margin-top:8px;"><strong>Team:</strong> Fardeen Khan F (192421289) &bull; G Puneeth (192524221) &bull; Jagadeesh A (192521294) &bull; Janani E (192511325) &bull; Harinika S (192521444)</p>
+                    <div class="button-group" style="margin-top:14px;">
+                        <button class="btn btn-primary" onclick="switchView('ide')">Launch Compiler IDE</button>
+                        <button class="btn btn-tertiary" onclick="switchView('dashboard')">View Dashboard</button>
+                    </div>
+                </div>
+
+                <div class="pipeline-strip">
+                    <div class="pipe-step">1. Lexer (<code>tokenize</code>)</div>
+                    <div class="pipe-arrow">&rarr;</div>
+                    <div class="pipe-step">2. Parser (<code>ast.parse</code>)</div>
+                    <div class="pipe-arrow">&rarr;</div>
+                    <div class="pipe-step">3. Semantic (<code>symtable</code>)</div>
+                    <div class="pipe-arrow">&rarr;</div>
+                    <div class="pipe-step">4. CFG &amp; Taint Flow</div>
+                    <div class="pipe-arrow">&rarr;</div>
+                    <div class="pipe-step">5. 12 AST SAST Rules</div>
+                    <div class="pipe-arrow">&rarr;</div>
+                    <div class="pipe-step">6. Safe Code &amp; AI</div>
+                </div>
+
+                <div class="card-panel" style="margin-top:18px;">
+                    <h3 style="color:var(--tech-cyan);margin-bottom:8px;">How VulnX Works (Visual Workflow Diagram)</h3>
+                    <p class="muted" style="margin-bottom:12px;">Instead of waiting for testers to find bugs after coding, VulnX runs your code through 6 automated compiler &amp; security stages immediately:</p>
+                    <div class="mermaid-box">
+                        <pre class="mermaid">
+flowchart LR
+    A["1. Developer Writes Code<br/>(or Uploads .py)"] --> B["2. Lexical Analyzer<br/>(Breaks code into Tokens)"]
+    B --> C["3. Syntax & AST Parser<br/>(Checks Grammar & Structure)"]
+    C --> D["4. Semantic & Taint Flow<br/>(Finds Bugs & Unsafe Inputs)"]
+    D --> E["5. 12 Security Rules<br/>(Scores Risk & CWE)"]
+    E --> F["6. Safe Alternative Code<br/>(Side-by-Side Fix + Report)"]
+                        </pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Split-Screen Compiler IDE -->
+            <section id="view-ide" class="view-section">
+                <div class="view-header">
+                    <div>
+                        <h2>Compiler IDE &amp; Security Studio</h2>
+                        <p class="muted">Step 1: Paste or upload Python code &rarr; Step 2: Click <strong>Compile &amp; Scan</strong> &rarr; Step 3: View safe code &amp; fixes on the right</p>
+                    </div>
+                    <div class="ide-toolbar">
+                        <input type="text" id="file-name" class="input-ctrl" value="sample_app.py" placeholder="filename.py">
+                        <label class="btn btn-secondary btn-sm upload-label">
+                            Upload .py
+                            <input type="file" id="file-upload-input" accept=".py" hidden>
+                        </label>
+                        <button id="load-sample-btn" class="btn btn-tertiary btn-sm">Load Sample</button>
+                        <button id="run-code-btn" class="btn btn-success btn-sm">&#9654; Run Code</button>
+                        <button id="analyze-btn" class="btn btn-primary btn-sm">Compile &amp; Scan</button>
+                    </div>
+                </div>
+
+                <div id="bugs-and-unsafe-banner" class="card-panel hidden" style="margin-bottom:14px;"></div>
+
+                <!-- Split-Screen IDE: Left (Editor + Output) | Right (Alternative Full Safe Code + AI Recommendations) -->
+                <div class="ide-split-grid">
+                    <div class="ide-pane">
+                        <div class="pane-header">
+                            <span>Source Code Editor (Python)</span>
+                            <div style="display:flex;gap:8px;align-items:center;">
+                                <span id="editor-line-info" class="muted">Ready</span>
+                                <span id="editor-score-badge" class="score-pill">Security Score: --</span>
+                            </div>
+                        </div>
+                        <textarea id="code-input" class="code-editor" spellcheck="false" placeholder="Write or paste Python code here..."></textarea>
+                        <div class="pane-header console-header">
+                            <span>Execution Output Console</span>
+                            <span id="exec-meta" class="muted">Not run yet</span>
+                        </div>
+                        <pre id="execution-output" class="console-output">Click "Run Code" to execute your Python snippet and view stdout / stderr here.</pre>
+                    </div>
+
+                    <div class="ide-pane">
+                        <div class="pane-header">
+                            <span>Alternative Full Safe Code (Side-by-Side)</span>
+                            <div class="pane-actions">
+                                <button id="copy-safe-code-btn" class="btn btn-sm btn-secondary">Copy Safe Code</button>
+                                <button id="apply-safe-code-btn" class="btn btn-sm btn-primary">Apply to Editor</button>
+                            </div>
+                        </div>
+                        <pre class="safe-code-view"><code id="safe-code-display" class="language-python"># Run "Compile &amp; Scan" to generate the complete alternative safe code here.</code></pre>
+
+                        <div class="pane-header">
+                            <span>AI Recommendations &amp; Impact Analysis</span>
+                            <span id="side-score-badge" class="score-pill">Score: --</span>
+                        </div>
+                        <div id="side-recommendations-list" class="side-recs-list">
+                            <p class="empty-msg">Scan code to view AI explanations, potential impact, and safer alternatives.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. Vulnerabilities Page -->
+            <section id="view-vulns" class="view-section">
+                <div class="view-header">
+                    <h2>Vulnerability Findings &amp; Risk Analysis</h2>
+                    <div class="filter-bar">
+                        <input type="text" id="vuln-search" class="input-ctrl" placeholder="Search findings, CWE, line...">
+                        <select id="vuln-sev-filter" class="input-ctrl">
+                            <option value="">All Severities</option>
+                            <option value="Critical">Critical</option>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                        <button id="download-pdf-btn" class="btn btn-sm btn-primary">Download PDF Report</button>
+                        <button id="download-json-btn" class="btn btn-sm btn-secondary">Download JSON Report</button>
+                    </div>
+                </div>
+                <div id="vulnerabilities-list" class="findings-list">
+                    <p class="empty-msg">Run "Compile &amp; Scan" in the Compiler IDE to inspect detected vulnerabilities.</p>
+                </div>
+            </section>
+
+            <!-- 4. Taint Data-Flow Page -->
+            <section id="view-taint" class="view-section">
+                <div class="view-header"><h2>Source-to-Sink Taint &amp; Data-Flow Analysis</h2></div>
+                <div class="process-banner">
+                    <div class="pb-step pb-blue"><span class="pb-icon">&#9889;</span><div><strong>1. Entry (Source)</strong><span>Untrusted input enters</span></div></div>
+                    <div class="pb-arrow">&rarr;</div>
+                    <div class="pb-step pb-amber"><span class="pb-icon">&#9881;</span><div><strong>2. Flow &amp; Transform</strong><span>Variables &amp; string ops</span></div></div>
+                    <div class="pb-arrow">&rarr;</div>
+                    <div class="pb-step pb-coral"><span class="pb-icon">&#9888;</span><div><strong>3. Danger (Sink)</strong><span>Reaches sensitive call</span></div></div>
+                </div>
+                <div id="taint-kpi-row" class="kpi-grid"></div>
+                <div id="taint-filter-pills" class="taint-filter-bar"></div>
+                <div id="taint-flows-list" class="taint-cards-grid">
+                    <p class="empty-msg">Run "Compile &amp; Scan" in the Compiler IDE to trace untrusted data flows.</p>
+                </div>
+            </section>
+
+            <!-- 5. Lexical & Semantic Page -->
+            <section id="view-lexsyn" class="view-section">
+                <div class="view-header"><h2>Lexical Tokens, Syntax &amp; Semantic Scope Analysis</h2></div>
+
+                <div class="process-banner">
+                    <div class="pb-step pb-blue"><span class="pb-icon">&#128269;</span><div><strong>1. Lexical Scan</strong><span>Keywords, IDs &amp; Operators</span></div></div>
+                    <div class="pb-arrow">&rarr;</div>
+                    <div class="pb-step pb-amber"><span class="pb-icon">&#127795;</span><div><strong>2. Syntax Tree (ast.parse)</strong><span>Grammar &amp; AST validation</span></div></div>
+                    <div class="pb-arrow">&rarr;</div>
+                    <div class="pb-step pb-coral"><span class="pb-icon">&#128274;</span><div><strong>3. Semantic Scope (symtable)</strong><span>Params, Locals &amp; Warnings</span></div></div>
+                </div>
+
+                <div id="lexsyn-kpi-row" class="kpi-grid"></div>
+
+                <div id="syntax-semantic-panel" class="semantic-grid" style="margin-bottom:16px;">
+                    <p class="empty-msg">Run "Compile &amp; Scan" in the Compiler IDE to view syntax and semantic scope tables.</p>
+                </div>
+
+                <div id="lexsyn-flow-panel" class="card-panel hidden" style="margin-bottom:16px;">
+                    <h3 style="color:var(--tech-cyan);margin-bottom:10px;">Scope &amp; Function Call Map</h3>
+                    <div id="lexsyn-mermaid-box" class="mermaid-box"></div>
+                </div>
+
+                <div class="card-panel">
+                    <h3 style="margin-bottom:10px;">Lexical Token Stream (<code>tokenize</code>)</h3>
+                    <div id="token-stats-bar" class="mini-stats-bar"></div>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead><tr><th>#</th><th>Category</th><th>Raw Type</th><th>Value</th><th>Line</th><th>Col</th></tr></thead>
+                            <tbody id="tokens-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. AST & CFG Optimizer Page -->
+            <section id="view-astcfg" class="view-section">
+                <div class="view-header">
+                    <h2>AST Visualization, CFG &amp; Compiler Optimization</h2>
+                    <div class="view-toggle-group">
+                        <button id="ast-toggle-simple" class="toggle-btn active" onclick="setASTViewMode('simple')">Simple View</button>
+                        <button id="ast-toggle-raw" class="toggle-btn" onclick="setASTViewMode('raw')">Raw AST</button>
+                    </div>
+                </div>
+
+                <div class="process-banner">
+                    <div class="pb-step pb-blue"><span class="pb-icon">&#128256;</span><div><strong>1. Control Flow (CFG)</strong><span>Function execution &amp; branches</span></div></div>
+                    <div class="pb-arrow">&rarr;</div>
+                    <div class="pb-step pb-amber"><span class="pb-icon">&#9889;</span><div><strong>2. Compiler Optimizer</strong><span>Dead code &amp; constant folding</span></div></div>
+                    <div class="pb-arrow">&rarr;</div>
+                    <div class="pb-step pb-coral"><span class="pb-icon">&#128737;</span><div><strong>3. Sensitive Ops Ratio</strong><span>Safe vs. risky call paths</span></div></div>
+                </div>
+
+                <div id="astcfg-kpi-row" class="kpi-grid"></div>
+
+                <!-- Simple View -->
+                <div id="astcfg-simple-view">
+                    <div class="card-panel" style="margin-bottom:16px;">
+                        <h3 style="color:var(--tech-cyan);margin-bottom:10px;">Safe Execution % vs. Sensitive Calls %</h3>
+                        <div id="safe-vs-sensitive-bar" style="margin-bottom:14px;"></div>
+                        <div id="cfg-opt-panel"></div>
+                    </div>
+                    <div class="card-panel">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+                            <h3 style="color:var(--tech-cyan);margin:0;">Control Flow Transfer Flowchart</h3>
+                            <select id="cfg-fn-select" class="input-ctrl" onchange="traceTransfer(this.value)"></select>
+                        </div>
+                        <div id="cfg-mermaid-container" class="mermaid-box" style="min-height:300px;"><p class="empty-msg">Run a scan to view the top-to-bottom control flow diagram.</p></div>
+                    </div>
+                </div>
+
+                <!-- Raw AST View (Hidden by default) -->
+                <div id="astcfg-raw-view" class="hidden">
+                    <div class="ast-layout">
+                        <div class="ast-tree-box">
+                            <h4>Interactive Abstract Syntax Tree</h4>
+                            <div id="ast-tree-container" class="ast-tree"><p class="empty-msg">No AST generated yet.</p></div>
+                        </div>
+                        <div class="ast-meta-box">
+                            <h4>AST Extracted Metadata</h4>
+                            <div id="ast-meta-container"><p class="empty-msg">No AST metadata yet.</p></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. Code Comparison Page -->
+            <section id="view-compare" class="view-section">
+                <div class="view-header"><h2>Original Vulnerable Code vs. Recommended Secure Code</h2></div>
+                <div class="semantic-grid">
+                    <div class="card-panel">
+                        <h4 style="color:#ef4444;margin-bottom:8px;">Original Vulnerable Code</h4>
+                        <pre class="safe-code-view" style="max-height:520px;"><code id="compare-original-code" class="language-python"># Run a scan in the Compiler IDE first.</code></pre>
+                    </div>
+                    <div class="card-panel">
+                        <h4 style="color:#10b981;margin-bottom:8px;">Recommended Secure Code</h4>
+                        <pre class="safe-code-view" style="max-height:520px;"><code id="compare-safe-code" class="language-python"># Run a scan in the Compiler IDE first.</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 8. AI Assistant Page -->
+            <section id="view-ai" class="view-section">
+                <div class="view-header"><h2>AI Security Assistant</h2></div>
+                <div class="card-panel">
+                    <div class="ai-controls">
+                        <select id="ai-finding-select" class="input-ctrl"></select>
+                        <input type="text" id="ai-question-input" class="input-ctrl flex-1" placeholder="Ask a question about this vulnerability (optional)...">
+                        <button id="ai-ask-btn" class="btn btn-primary btn-sm">Ask AI Assistant</button>
+                    </div>
+                    <div id="ai-response-box" class="ai-response">Run a scan in the Compiler IDE, select a finding, and click "Ask AI Assistant" for a security explanation and mitigation guide.</div>
+                </div>
+            </section>
+
+            <!-- 9. Security Dashboard -->
+            <section id="view-dashboard" class="view-section">
+                <div class="view-header">
                     <h2>Security Dashboard</h2>
-                    <div class="dashboard-stats">
-                        <div class="dashboard-card">
-                            <h3>Total Reports</h3>
-                            <p id="dash-total-reports" class="dashboard-value">0</p>
-                        </div>
-                        <div class="dashboard-card">
-                            <h3>Avg Security Score</h3>
-                            <p id="dash-avg-score" class="dashboard-value">--</p>
-                        </div>
-                        <div class="dashboard-card">
-                            <h3>Total Vulnerabilities</h3>
-                            <p id="dash-total-vulns" class="dashboard-value">0</p>
-                        </div>
-                        <div class="dashboard-card">
-                            <h3>Total Optimizations</h3>
-                            <p id="dash-total-opts" class="dashboard-value">0</p>
-                        </div>
-                    </div>
-                    <div class="dashboard-charts">
-                        <div class="chart-card">
-                            <h3>Severity Distribution</h3>
-                            <div id="severity-chart" class="chart-placeholder"></div>
-                        </div>
-                        <div class="chart-card">
-                            <h3>Vulnerability Types</h3>
-                            <div id="type-chart" class="chart-placeholder"></div>
-                        </div>
-                    </div>
-                    <div class="recent-reports">
-                        <h3>Recent Reports</h3>
-                        <div id="recent-reports-list" class="reports-list"></div>
+                    <div class="filter-bar">
+                        <select id="dash-sev-filter" class="input-ctrl">
+                            <option value="">All Severities</option>
+                            <option value="Critical">Critical</option>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                        <input type="text" id="dash-file-filter" class="input-ctrl" placeholder="Filter by filename...">
+                        <button id="dash-refresh-btn" class="btn btn-sm btn-primary">Apply Filters</button>
                     </div>
                 </div>
-            </div>
+                <div class="dashboard-stats">
+                    <div class="dashboard-card"><h3>Total Scans</h3><p id="dash-total-scans" class="dashboard-value">0</p></div>
+                    <div class="dashboard-card"><h3>Avg Security Score</h3><p id="dash-avg-score" class="dashboard-value">--</p></div>
+                    <div class="dashboard-card"><h3>Total Vulnerabilities</h3><p id="dash-total-vulns" class="dashboard-value">0</p></div>
+                    <div class="dashboard-card"><h3>Critical / High</h3><p id="dash-crit-high" class="dashboard-value">0 / 0</p></div>
+                </div>
+                <div class="dashboard-charts">
+                    <div class="chart-card"><h3>Severity Distribution</h3><canvas id="severityChartCanvas"></canvas></div>
+                    <div class="chart-card"><h3>Security Score Trend</h3><canvas id="trendChartCanvas"></canvas></div>
+                </div>
+                <div class="dashboard-charts">
+                    <div class="chart-card"><h3>Most Vulnerable Files</h3><div id="hotspots-list"></div></div>
+                    <div class="chart-card"><h3>Recent Scans</h3><div id="recent-scans-list"></div></div>
+                </div>
+            </section>
 
-            <!-- Reports Tab -->
-            <div id="reports-tab" class="tab-content">
-                <div class="reports-container">
-                    <h2>Security Reports</h2>
-                    <div id="all-reports-list" class="reports-list"></div>
+            <!-- 10. Reports -->
+            <section id="view-reports" class="view-section">
+                <div class="view-header"><h2>PDF &amp; JSON Security Reports</h2></div>
+                <div id="all-reports-list" class="cards-grid"></div>
+            </section>
+
+            <!-- 11. Settings & Methodology -->
+            <section id="view-settings" class="view-section">
+                <div class="view-header"><h2>Methodology &amp; API Status</h2></div>
+                <div class="card-panel">
+                    <h3>Risk Scoring Formula</h3>
+                    <p><code>Risk Score (0-10) = min(10, (BaseImpact + ExploitabilityBoost) * ConfidenceMultiplier)</code></p>
+                    <p class="muted" style="margin-top:8px;">Taint flow adds +0.8 exploitability; confirmed AST match adds +0.3. Project Security Score starts at 100 and deducts confidence-weighted severity penalties.</p>
+                    <h3 style="margin-top:16px;">API &amp; Health Status</h3>
+                    <pre id="health-status-pre" class="console-output" style="height:auto;">Checking...</pre>
                 </div>
-            </div>
+            </section>
         </main>
-
-        <!-- Footer -->
-        <footer class="footer">
-            <p>VulnX - AI-Driven Code Intelligence Platform</p>
-            <p>Compiler Design Project</p>
-        </footer>
-    </div>
     </div>
 
-    <!-- Loading Overlay -->
+    <!-- Loading & Toast -->
     <div id="loading-overlay" class="loading-overlay hidden">
         <div class="loading-spinner"></div>
-        <p>Analyzing code...</p>
+        <p id="loading-text">Running Compiler &amp; Security Pipeline...</p>
     </div>
+    <div id="toast-container" class="toast-container"></div>
 
     <script src="script.js"></script>
 </body>

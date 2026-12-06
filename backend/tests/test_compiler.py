@@ -115,3 +115,11 @@ def test_auto_repair_syntax_and_safe_code():
     assert validate_python_syntax(broken) is False
     fixed = auto_repair_python_syntax(broken)
     assert validate_python_syntax(fixed) is True
+
+
+def test_safe_code_preserves_with_open_indentation():
+    from backend.app.ai.assistant import AISecurityAssistant, validate_python_syntax
+    code = "import os\ndef read_f(name):\n    with open('../' + name, 'r') as f:\n        print(f.read())\n"
+    finding = {"type": "Path Traversal", "line": 3, "cwe_id": "CWE-22"}
+    safe = AISecurityAssistant().generate_safe_code_preview(code, [finding])
+    assert validate_python_syntax(safe) is True

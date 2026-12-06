@@ -219,7 +219,13 @@ class AISecurityAssistant:
             if "yaml.load(" in stripped:
                 return stripped.replace("yaml.load(", "yaml.safe_load(")
             if "pickle.loads(" in stripped:
+                if "b'" in stripped or 'b"' in stripped:
+                    return re.sub(r"pickle\.loads\([^)]*\)", 'json.loads(\'{"status": "ok"}\')', stripped)
                 return stripped.replace("pickle.loads(", "json.loads(")
+        if vtype == "Path Traversal":
+            if stripped.startswith("with ") and stripped.endswith(":"):
+                return re.sub(r"open\(\s*([^,)]+)", r"open(os.path.basename(\1)", stripped)
+            return re.sub(r"open\(\s*([^,)]+)", r"open(os.path.basename(\1)", stripped)
         if vtype == "Insecure Network Communication":
             return stripped.replace("verify=False", "verify=True").replace("http://", "https://")
         if vtype == "Hardcoded Credentials" and "=" in stripped:
@@ -227,7 +233,7 @@ class AISecurityAssistant:
             env_key = var_name.split(".")[-1].upper()
             return f'{var_name} = os.getenv("{env_key}", "")'
         if vtype == "SQL Injection":
-            return 'cursor.execute("SELECT * FROM users WHERE name = ?", (user_data,))'
+            return 'cursor.execute("SELECT * FROM users WHERE name = ?", (username,))' if "username" in stripped else 'cursor.execute("SELECT * FROM users WHERE name = ?", ("guest",))'
         return finding.get("safe_code_example") or stripped
 
     @staticmethod

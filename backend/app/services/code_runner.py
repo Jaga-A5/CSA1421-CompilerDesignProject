@@ -17,9 +17,10 @@ from typing import Dict, Any
 MAX_OUTPUT_CHARS = 32 * 1024
 
 
-def run_python_snippet(source_code: str, timeout_seconds: int = 5) -> Dict[str, Any]:
+def run_python_snippet(source_code: str, stdin_data: str = "", timeout_seconds: int = 5) -> Dict[str, Any]:
     start = time.perf_counter()
     tmp_path = None
+    effective_stdin = stdin_data if stdin_data else ("\n" * 20)
     try:
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".py", encoding="utf-8", delete=False
@@ -37,6 +38,7 @@ def run_python_snippet(source_code: str, timeout_seconds: int = 5) -> Dict[str, 
 
         proc = subprocess.run(
             [sys.executable, "-I", tmp_path],
+            input=effective_stdin,
             capture_output=True,
             text=True,
             timeout=timeout_seconds,

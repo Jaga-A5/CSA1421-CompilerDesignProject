@@ -80,7 +80,8 @@ def run_code_in_ide():
     if not ok:
         return jsonify({"success": False, "error": err}), 400
 
-    exec_result = run_python_snippet(code, timeout_seconds=5)
+    stdin_data = data.get("stdin", "")
+    exec_result = run_python_snippet(code, stdin_data=stdin_data, timeout_seconds=5)
     return jsonify({"success": True, "execution": exec_result}), 200
 
 

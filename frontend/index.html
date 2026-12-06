@@ -136,7 +136,10 @@ flowchart LR
                         <textarea id="code-input" class="code-editor" spellcheck="false" placeholder="Write or paste Python code here..."></textarea>
                         <div class="pane-header console-header">
                             <span>Execution Output Console</span>
-                            <span id="exec-meta" class="muted">Not run yet</span>
+                            <div style="display:flex;gap:8px;align-items:center;">
+                                <input type="text" id="ide-stdin-input" class="input-ctrl" style="padding:3px 8px;font-size:0.78rem;width:190px;" placeholder="Optional stdin (for input())">
+                                <span id="exec-meta" class="muted">Not run yet</span>
+                            </div>
                         </div>
                         <pre id="execution-output" class="console-output">Click "Run Code" to execute your Python snippet and view stdout / stderr here.</pre>
                     </div>

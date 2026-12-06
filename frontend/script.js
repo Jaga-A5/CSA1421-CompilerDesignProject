@@ -163,11 +163,12 @@ async function runCodeInIDE() {
     const metaEl = document.getElementById('exec-meta');
     outEl.textContent = 'Executing in isolated Python sandbox...';
 
+    const stdinVal = document.getElementById('ide-stdin-input')?.value || '';
     try {
         const res = await fetch(`${API_BASE}/compiler/run`, {
             method: 'POST',
             headers: authHeaders({ 'Content-Type': 'application/json' }),
-            body: JSON.stringify({ code_b64: encodeCodeBase64(code) }),
+            body: JSON.stringify({ code_b64: encodeCodeBase64(code), stdin: stdinVal }),
         });
         const contentType = res.headers.get('content-type') || '';
         if (!contentType.includes('application/json')) {

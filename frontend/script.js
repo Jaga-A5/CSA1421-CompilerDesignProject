@@ -165,6 +165,11 @@ async function runCodeInIDE() {
             headers: authHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify({ code }),
         });
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+            outEl.textContent = `Server returned HTTP ${res.status} (non-JSON). If Render is restarting, please wait a few seconds and try again.`;
+            return showToast('Server is warming up or returned an unexpected response.', true);
+        }
         const data = await res.json();
         if (!res.ok || !data.success) {
             outEl.textContent = data.error || 'Execution failed.';
@@ -197,6 +202,11 @@ async function compileAndScan() {
                 file_name: fileName,
             }),
         });
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+            outEl.textContent = `Server returned HTTP ${res.status} (non-JSON). If Render is restarting, please wait a few seconds and try again.`;
+            return showToast('Server is warming up or returned an unexpected response.', true);
+        }
         const data = await res.json();
         if (!res.ok || !data.success) {
             return showToast(data.error || 'Scan failed.', true);
@@ -475,6 +485,11 @@ async function updateRecStatus(recId, status) {
             headers: authHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify({ status }),
         });
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+            outEl.textContent = `Server returned HTTP ${res.status} (non-JSON). If Render is restarting, please wait a few seconds and try again.`;
+            return showToast('Server is warming up or returned an unexpected response.', true);
+        }
         const data = await res.json();
         if (data.success) {
             const el = document.getElementById(`rec-status-${recId}`);
@@ -930,6 +945,11 @@ async function loadDashboard() {
 
     try {
         const res = await fetch(`${API_BASE}/dashboard?${params.toString()}`, { headers: authHeaders() });
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+            outEl.textContent = `Server returned HTTP ${res.status} (non-JSON). If Render is restarting, please wait a few seconds and try again.`;
+            return showToast('Server is warming up or returned an unexpected response.', true);
+        }
         const data = await res.json();
         if (!data.success) return;
         const d = data.dashboard;

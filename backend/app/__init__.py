@@ -56,6 +56,14 @@ def create_app(config_name: str | None = None) -> Flask:
             "database": "connected",
         })
 
+    @app.errorhandler(404)
+    def not_found(_err):
+        return jsonify({"success": False, "error": "Requested resource or API endpoint not found."}), 404
+
+    @app.errorhandler(500)
+    def internal_error(_err):
+        return jsonify({"success": False, "error": "Internal server error."}), 500
+
     @app.errorhandler(413)
     def request_entity_too_large(_err):
         return jsonify({"success": False, "error": "Payload or uploaded file exceeds size limit."}), 413

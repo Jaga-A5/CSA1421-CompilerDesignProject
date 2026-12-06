@@ -151,9 +151,13 @@ function bindIDEControls() {
     document.getElementById('ai-ask-btn').addEventListener('click', askAIAssistant);
 }
 
+function encodeCodeBase64(str) {
+    return btoa(unescape(encodeURIComponent(str)));
+}
+
 async function runCodeInIDE() {
     const code = document.getElementById('code-input').value;
-    if (!code.trim()) return showToast('Enter Python code to run.', true);
+    if (!code.trim()) return showToast('Enter code to run.', true);
 
     const outEl = document.getElementById('execution-output');
     const metaEl = document.getElementById('exec-meta');
@@ -163,7 +167,7 @@ async function runCodeInIDE() {
         const res = await fetch(`${API_BASE}/compiler/run`, {
             method: 'POST',
             headers: authHeaders({ 'Content-Type': 'application/json' }),
-            body: JSON.stringify({ code }),
+            body: JSON.stringify({ code_b64: encodeCodeBase64(code) }),
         });
         const contentType = res.headers.get('content-type') || '';
         if (!contentType.includes('application/json')) {
@@ -191,6 +195,7 @@ async function compileAndScan() {
     if (!code.trim()) return showToast('Please enter Python source code.', true);
 
     const fileName = document.getElementById('file-name').value || 'untitled.py';
+    const language = document.getElementById('language-select')?.value || 'auto';
 
     setLoading(true);
     try {
@@ -198,8 +203,9 @@ async function compileAndScan() {
             method: 'POST',
             headers: authHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify({
-                code,
+                code_b64: encodeCodeBase64(code),
                 file_name: fileName,
+                language,
             }),
         });
         const contentType = res.headers.get('content-type') || '';

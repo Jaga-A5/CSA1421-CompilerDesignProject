@@ -18,6 +18,7 @@ from ..compiler.semantic import SemanticAnalyzer
 from ..compiler.ast_analyzer import ASTAnalyzer
 from ..compiler.taint_engine import TaintAnalyzer
 from ..compiler.cfg_optimizer import CFGAndOptimizationAnalyzer
+from ..compiler.multilang import MultiLangAnalyzer, detect_language
 from ..security.engine import SecurityEngine
 from ..security.risk_engine import RiskAssessmentEngine
 from ..ai.assistant import AISecurityAssistant, validate_python_syntax
@@ -39,6 +40,7 @@ class ScanService:
         self.ast_analyzer = ASTAnalyzer()
         self.taint_analyzer = TaintAnalyzer()
         self.cfg_optimizer = CFGAndOptimizationAnalyzer()
+        self.multilang = MultiLangAnalyzer()
         self.security_engine = SecurityEngine()
         self.risk_engine = RiskAssessmentEngine()
         self.ai_assistant = AISecurityAssistant()
@@ -50,12 +52,14 @@ class ScanService:
         project_id: Optional[int] = None,
         user_id: Optional[int] = None,
         scan_type: str = "snippet",
+        language: str = "auto",
     ) -> Dict[str, Any]:
         return self.analyze_files(
             files=[{"file_name": file_name, "file_path": file_name, "source_code": source_code}],
             project_id=project_id,
             user_id=user_id,
             scan_type=scan_type,
+            language=language,
         )
 
     def analyze_files(
@@ -65,6 +69,7 @@ class ScanService:
         user_id: Optional[int] = None,
         scan_type: str = "snippet",
         repo_url: Optional[str] = None,
+        language: str = "auto",
     ) -> Dict[str, Any]:
         t0 = time.perf_counter()
 
@@ -126,42 +131,68 @@ class ScanService:
             db.session.flush()
             file_records[fpath] = src_rec
 
-            lex_res = self.lexer.analyze(code)
-            parse_res = self.parser.parse(code, fname)
-            sem_res = self.semantic.analyze(code, parse_res["tree"], fname)
-            ast_res = self.ast_analyzer.analyze(parse_res["tree"])
-            cfg_opt_res = self.cfg_optimizer.analyze(parse_res["tree"])
-            taint_flows = self.taint_analyzer.analyze(parse_res["tree"])
-            for tf in taint_flows:
-                tf["file_name"] = fpath
-            all_taint_flows.extend(taint_flows)
+            resolved_lang = (
+                detect_language(code, fname)
+                if (not language or language == "auto")
+                else language.lower()
+            )
+            scan.language = resolved_lang
 
-            sec_res = self.security_engine.scan(code, parse_res["tree"], taint_flows, fpath)
-            all_raw_findings.extend(sec_res["findings"])
+            if resolved_lang == "python":
+                lex_res = self.lexer.analyze(code)
+                parse_res = self.parser.parse(code, fname)
+                sem_res = self.semantic.analyze(code, parse_res["tree"], fname)
+                ast_res = self.ast_analyzer.analyze(parse_res["tree"])
+                cfg_opt_res = self.cfg_optimizer.analyze(parse_res["tree"])
+                taint_flows = self.taint_analyzer.analyze(parse_res["tree"])
+                for tf in taint_flows:
+                    tf["file_name"] = fpath
+                all_taint_flows.extend(taint_flows)
 
-            compiler_bundle = {
-                "file_name": fpath,
-                "lexical": lex_res,
-                "syntax": {
+                sec_res = self.security_engine.scan(code, parse_res["tree"], taint_flows, fpath)
+                all_raw_findings.extend(sec_res["findings"])
+                syntax_payload = {
                     "is_valid": parse_res["is_valid"],
                     "errors": parse_res["errors"],
                     "stats": parse_res["stats"],
-                },
+                }
+                safe_preview = self.ai_assistant.generate_safe_code_preview(code, sec_res["findings"])
+            else:
+                ml_res = self.multilang.analyze(code, resolved_lang, fpath)
+                lex_res = ml_res["lexical"]
+                syntax_payload = ml_res["syntax"]
+                sem_res = ml_res["semantic"]
+                ast_res = ml_res["ast"]
+                cfg_opt_res = ml_res["cfg_optimization"]
+                taint_flows = ml_res["taint_flows"]
+                for tf in taint_flows:
+                    tf["file_name"] = fpath
+                all_taint_flows.extend(taint_flows)
+                sec_res = self.risk_engine.assess_scan(ml_res["findings"])
+                all_raw_findings.extend(sec_res["findings"])
+                safe_preview = ml_res["safe_code"]
+
+            compiler_bundle = {
+                "file_name": fpath,
+                "language": resolved_lang,
+                "lexical": lex_res,
+                "syntax": syntax_payload,
                 "semantic": sem_res,
                 "ast": ast_res,
                 "cfg_optimization": cfg_opt_res,
             }
             per_file_compiler.append({
                 "file_name": fpath,
+                "language": resolved_lang,
                 "tokens": lex_res["stats"]["total_tokens"],
-                "ast_nodes": parse_res["stats"]["total_nodes"],
-                "syntax_valid": parse_res["is_valid"],
+                "ast_nodes": syntax_payload["stats"]["total_nodes"],
+                "syntax_valid": syntax_payload["is_valid"],
                 "vulnerabilities": len(sec_res["findings"]),
             })
 
             if idx == 0:
                 primary_compiler_payload = compiler_bundle
-                primary_safe_code = self.ai_assistant.generate_safe_code_preview(code, sec_res["findings"])
+                primary_safe_code = safe_preview
 
         # Re-number findings globally across multi-file scan and compute overall risk
         all_raw_findings.sort(key=lambda x: (x["file_name"], x["line"], x["column"]))

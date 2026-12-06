@@ -103,10 +103,17 @@ flowchart LR
                         <p class="muted">Step 1: Paste or upload Python code &rarr; Step 2: Click <strong>Compile &amp; Scan</strong> &rarr; Step 3: View safe code &amp; fixes on the right</p>
                     </div>
                     <div class="ide-toolbar">
+                        <select id="language-select" class="input-ctrl" title="Programming Language">
+                            <option value="auto">Auto-Detect</option>
+                            <option value="python">Python (.py)</option>
+                            <option value="c">C (.c)</option>
+                            <option value="cpp">C++ (.cpp)</option>
+                            <option value="java">Java (.java)</option>
+                        </select>
                         <input type="text" id="file-name" class="input-ctrl" value="sample_app.py" placeholder="filename.py">
                         <label class="btn btn-secondary btn-sm upload-label">
-                            Upload .py
-                            <input type="file" id="file-upload-input" accept=".py" hidden>
+                            Upload File
+                            <input type="file" id="file-upload-input" accept=".py,.c,.cpp,.cc,.h,.hpp,.java" hidden>
                         </label>
                         <button id="load-sample-btn" class="btn btn-tertiary btn-sm">Load Sample</button>
                         <button id="run-code-btn" class="btn btn-success btn-sm">&#9654; Run Code</button>

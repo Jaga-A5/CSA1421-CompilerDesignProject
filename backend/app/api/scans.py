@@ -3,6 +3,7 @@ REST API endpoints for Scanning, Compiler Execution, Findings, AI Assistant,
 Reports, Scan History, Dashboard, and GitHub Repository Scanning.
 """
 
+import base64
 from flask import Blueprint, request, jsonify, current_app, send_file
 from sqlalchemy import func
 from ..extensions import db, limiter
@@ -23,6 +24,15 @@ scan_service = ScanService()
 ai_assistant = AISecurityAssistant()
 
 
+def _decode_code_payload(data: dict) -> str | None:
+    if data.get("code_b64"):
+        try:
+            return base64.b64decode(data["code_b64"]).decode("utf-8")
+        except Exception:
+            return None
+    return data.get("code")
+
+
 @scans_bp.route("/scan", methods=["POST"])
 @scans_bp.route("/analyze", methods=["POST"])
 @auth_optional
@@ -37,15 +47,17 @@ def create_scan():
             return jsonify({"success": False, "error": err}), 400
         file_name = sanitize_filename(request.files["file"].filename)
         project_id = request.form.get("project_id", type=int)
+        language = request.form.get("language", "auto")
         scan_type = "upload"
     else:
         data = request.get_json(silent=True) or {}
-        content = data.get("code")
+        content = _decode_code_payload(data)
         ok, err = validate_source_code(content, max_bytes=max_bytes)
         if not ok:
             return jsonify({"success": False, "error": err}), 400
         file_name = sanitize_filename(data.get("file_name"), default="untitled.py")
         project_id = data.get("project_id")
+        language = data.get("language", "auto")
         scan_type = "snippet"
 
     result = scan_service.analyze_single(
@@ -54,6 +66,7 @@ def create_scan():
         project_id=project_id,
         user_id=user.id if user else None,
         scan_type=scan_type,
+        language=language,
     )
     return jsonify({"success": True, **result}), 201
 
@@ -62,7 +75,7 @@ def create_scan():
 @limiter.limit("30 per hour")
 def run_code_in_ide():
     data = request.get_json(silent=True) or {}
-    code = data.get("code")
+    code = _decode_code_payload(data)
     ok, err = validate_source_code(code, max_bytes=current_app.config.get("MAX_SOURCE_SIZE_BYTES", 512 * 1024))
     if not ok:
         return jsonify({"success": False, "error": err}), 400

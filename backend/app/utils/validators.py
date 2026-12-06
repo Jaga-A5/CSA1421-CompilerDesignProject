@@ -5,7 +5,7 @@ from typing import Tuple
 
 EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
 USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,50}$")
-ALLOWED_EXTENSIONS = {".py"}
+ALLOWED_EXTENSIONS = {".py", ".c", ".cpp", ".cc", ".cxx", ".h", ".hpp", ".java"}
 
 
 def validate_username(username: str | None) -> Tuple[bool, str]:
@@ -41,7 +41,7 @@ def validate_uploaded_file(file_storage, max_bytes: int = 512 * 1024) -> Tuple[b
     dot_idx = filename.rfind(".")
     ext = filename[dot_idx:].lower() if dot_idx != -1 else ""
     if ext not in ALLOWED_EXTENSIONS:
-        return False, "Only Python (.py) files are supported.", ""
+        return False, "Supported file types: .py, .c, .cpp, .cc, .h, .hpp, .java", ""
     raw_bytes = file_storage.read(max_bytes + 1)
     if len(raw_bytes) > max_bytes:
         return False, f"Uploaded file exceeds maximum size ({max_bytes // 1024} KB).", ""

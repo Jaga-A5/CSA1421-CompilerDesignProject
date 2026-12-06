@@ -23,6 +23,48 @@ def validate_python_syntax(code: str) -> bool:
         return False
 
 
+def auto_repair_python_syntax(code: str) -> str:
+    """Attempt deterministic repair of common Python syntax errors so safe code stays runnable."""
+    if validate_python_syntax(code):
+        return code
+
+    block_kw = re.compile(r"^(\s*)(def|class|if|elif|else|for|while|try|except|finally|with)\b(.*)$")
+    repaired_lines: List[str] = []
+    for raw_line in code.splitlines():
+        line = raw_line
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            repaired_lines.append(line)
+            continue
+
+        # 1. Close unclosed quotes on single line
+        if line.count('"') % 2 == 1 and "'" not in line:
+            line += '"'
+        elif line.count("'") % 2 == 1 and '"' not in line:
+            line += "'"
+
+        # 2. Balance parentheses on single line
+        open_p = line.count("(") - line.count(")")
+        if open_p > 0:
+            line += ")" * open_p
+
+        # 3. Missing colon on block headers
+        m = block_kw.match(line)
+        if m and not line.rstrip().endswith(":"):
+            code_part = line.split("#", 1)[0].rstrip()
+            if not code_part.endswith(":"):
+                if "#" in line:
+                    idx = line.index("#")
+                    line = line[:idx].rstrip() + ":  " + line[idx:]
+                else:
+                    line = line.rstrip() + ":"
+
+        repaired_lines.append(line)
+
+    candidate = "\n".join(repaired_lines)
+    return candidate
+
+
 class AISecurityAssistant:
     """Optional LLM assistant with deterministic security fallback."""
 
@@ -153,6 +195,9 @@ class AISecurityAssistant:
         if needed_imports:
             insert_idx = 1 if (lines and lines[0].startswith("#")) else 0
             lines = lines[:insert_idx] + needed_imports + lines[insert_idx:]
+
+        if "json.loads(" in "\n".join(lines) and "import json" not in source_code:
+            lines.insert(0, "import json")
 
         return "\n".join(lines)
 

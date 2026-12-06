@@ -21,7 +21,7 @@ from ..compiler.cfg_optimizer import CFGAndOptimizationAnalyzer
 from ..compiler.multilang import MultiLangAnalyzer, detect_language
 from ..security.engine import SecurityEngine
 from ..security.risk_engine import RiskAssessmentEngine
-from ..ai.assistant import AISecurityAssistant, validate_python_syntax
+from ..ai.assistant import AISecurityAssistant, validate_python_syntax, auto_repair_python_syntax
 from ..models.project import Project
 from ..models.source_file import SourceFile
 from ..models.scan import Scan
@@ -156,7 +156,19 @@ class ScanService:
                     "errors": parse_res["errors"],
                     "stats": parse_res["stats"],
                 }
-                safe_preview = self.ai_assistant.generate_safe_code_preview(code, sec_res["findings"])
+                if parse_res["is_valid"]:
+                    safe_preview = self.ai_assistant.generate_safe_code_preview(code, sec_res["findings"])
+                else:
+                    repaired = auto_repair_python_syntax(code)
+                    rep_parse = self.parser.parse(repaired, fname)
+                    if rep_parse["is_valid"]:
+                        rep_taint = self.taint_analyzer.analyze(rep_parse["tree"])
+                        rep_sec = self.security_engine.scan(repaired, rep_parse["tree"], rep_taint, fpath)
+                        safe_preview = "# [VulnX Auto-Repaired Syntax & Secured Code]\n" + self.ai_assistant.generate_safe_code_preview(
+                            repaired, rep_sec["findings"]
+                        )
+                    else:
+                        safe_preview = "# [VulnX Partial Syntax Repair]\n" + repaired
             else:
                 ml_res = self.multilang.analyze(code, resolved_lang, fpath)
                 lex_res = ml_res["lexical"]

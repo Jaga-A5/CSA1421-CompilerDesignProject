@@ -107,3 +107,11 @@ def check(x):
     assert res["constant_folding"][0]["folded_value"] == "5"
     assert len(res["unused_imports"]) == 1
     assert res["unused_imports"][0]["name"] == "math"
+
+
+def test_auto_repair_syntax_and_safe_code():
+    from backend.app.ai.assistant import auto_repair_python_syntax, validate_python_syntax
+    broken = "def greet(name)\n    print('hi'\n"
+    assert validate_python_syntax(broken) is False
+    fixed = auto_repair_python_syntax(broken)
+    assert validate_python_syntax(fixed) is True
